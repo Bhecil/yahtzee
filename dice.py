@@ -1,16 +1,8 @@
 import random
 
 
-def roll_dice():
-    dice = []
-    for d in range(5):
-        dice.append(random.randint(1, 6))
+def roll_dice(dice, kept=[]):
+    for i in range(5):
+        if i not in kept or dice[i] is None:
+            dice[i] = random.randint(1, 6)
     return dice
-
-
-def main():
-    print(roll_dice())
-
-
-if __name__ == "__main__":
-    main()
