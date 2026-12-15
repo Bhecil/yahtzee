@@ -1,5 +1,5 @@
 import pytest
-from scoring import calculate_score
+from game.scoring import calculate_score
 
 
 @pytest.mark.parametrize(

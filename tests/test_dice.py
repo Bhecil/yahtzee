@@ -1,4 +1,4 @@
-from dice import roll_dice
+from game.dice import roll_dice
 
 
 def test_initial_roll_dice():
