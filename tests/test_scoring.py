@@ -11,5 +11,31 @@ from game.scoring import calculate_score
         ([6, 6, 6, 6, 6], 5, 30),  # 5 6s
     ],
 )
-def test_numbers_calculate_score(dice, category, expected):
+def test_numbers_scoring(dice, category, expected):
     assert calculate_score(dice, category) == expected
+
+
+@pytest.mark.parametrize(
+    "dice, expected",
+    [
+        ([2, 3, 2, 2, 1], 10),  # exact match
+        ([4, 4, 4, 4, 1], 17),  # one more
+        ([2, 5, 2, 4, 6], 0),  # one less
+        ([2, 3, 5, 4, 6], 0),  # no match
+    ],
+)
+def test_three_of_a_kind_scoring(dice, expected):
+    assert calculate_score(dice, 6) == expected
+
+
+@pytest.mark.parametrize(
+    "dice, expected",
+    [
+        ([2, 3, 2, 2, 2], 11),  # exact match
+        ([4, 4, 4, 4, 4], 20),  # one more
+        ([3, 5, 3, 3, 6], 0),  # one less
+        ([2, 3, 5, 4, 6], 0),  # no match
+    ],
+)
+def test_four_of_a_kind_scoring(dice, expected):
+    assert calculate_score(dice, 7) == expected
