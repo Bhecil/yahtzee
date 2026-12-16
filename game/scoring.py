@@ -18,12 +18,13 @@
 
 
 def calculate_score(dice, category):
-    # numbers
-    if category in [0, 1, 2, 3, 4, 5]:
-        return sum(d == category + 1 for d in dice) * (category + 1)
-    # three or four of a kind
-    if category in [6, 7]:
-        if any(dice.count(d) >= category - 3 for d in dice):
-            return sum(d for d in dice)
+    match category:
+        # numbers
+        case 0 | 1 | 2 | 3 | 4 | 5:
+            return sum(d == category + 1 for d in dice) * (category + 1)
+        # three or four of a kind
+        case 6 | 7:
+            if any(dice.count(d) >= category - 3 for d in dice):
+                return sum(d for d in dice)
 
     return 0
