@@ -91,3 +91,15 @@ def test_large_straight_scoring(dice, expected):
 )
 def test_yahtzee_scoring(dice, expected):
     assert calculate_score(dice, 11) == expected
+
+
+@pytest.mark.parametrize(
+    "dice, expected",
+    [
+        ([6, 6, 6, 6, 6], 30),  # highest chance
+        ([1, 1, 1, 1, 1], 5),  # lowest chance
+        ([3, 5, 1, 4, 1], 14),  # mixed chance
+    ],
+)
+def test_chance_scoring(dice, expected):
+    assert calculate_score(dice, 12) == expected

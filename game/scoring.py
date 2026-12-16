@@ -53,4 +53,8 @@ def calculate_score(dice, category):
                 if d != dice[0]:
                     return 0
             return 50
+        # Chance
+        case 12:
+            return sum(dice)
+
     return 0
