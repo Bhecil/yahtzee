@@ -52,3 +52,29 @@ def test_four_of_a_kind_scoring(dice, expected):
 )
 def test_full_house_scoring(dice, expected):
     assert calculate_score(dice, 8) == expected
+
+
+@pytest.mark.parametrize(
+    "dice, expected",
+    [
+        ([3, 4, 6, 4, 5], 30),  # 1st straight
+        ([6, 1, 3, 2, 4], 30),  # 2nd straight
+        ([4, 2, 6, 3, 4], 0),  # no match
+        ([1, 4, 2, 5, 3], 30),  # large straight
+    ],
+)
+def test_small_straight_scoring(dice, expected):
+    assert calculate_score(dice, 9) == expected
+
+
+@pytest.mark.parametrize(
+    "dice, expected",
+    [
+        ([1, 4, 2, 5, 3], 40),  # low straight
+        ([6, 3, 2, 5, 4], 40),  # high straight
+        ([4, 2, 6, 3, 4], 0),  # no match
+        ([4, 3, 5, 4, 2], 0),  # small straight
+    ],
+)
+def test_large_straight_scoring(dice, expected):
+    assert calculate_score(dice, 10) == expected
