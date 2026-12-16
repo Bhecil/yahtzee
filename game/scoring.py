@@ -47,5 +47,10 @@ def calculate_score(dice, category):
                     if straight >= n:
                         return 30 if category == 9 else 40
             return 0
-
+        # Yahtzee
+        case 11:
+            for d in dice:
+                if d != dice[0]:
+                    return 0
+            return 50
     return 0

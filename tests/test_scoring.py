@@ -78,3 +78,16 @@ def test_small_straight_scoring(dice, expected):
 )
 def test_large_straight_scoring(dice, expected):
     assert calculate_score(dice, 10) == expected
+
+
+@pytest.mark.parametrize(
+    "dice, expected",
+    [
+        ([6, 6, 6, 6, 6], 50),  # small Yahtzee
+        ([1, 1, 1, 1, 1], 50),  # big Yahtzee
+        ([3, 3, 3, 3, 2], 0),  # almost match
+        ([4, 2, 5, 1, 4], 0),  # no match
+    ],
+)
+def test_yahtzee_scoring(dice, expected):
+    assert calculate_score(dice, 11) == expected
