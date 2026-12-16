@@ -39,3 +39,16 @@ def test_three_of_a_kind_scoring(dice, expected):
 )
 def test_four_of_a_kind_scoring(dice, expected):
     assert calculate_score(dice, 7) == expected
+
+
+@pytest.mark.parametrize(
+    "dice, expected",
+    [
+        ([2, 3, 3, 2, 2], 25),  # exact match
+        ([4, 4, 6, 4, 4], 0),  # no match
+        ([5, 5, 5, 5, 5], 0),  # yahtzee
+        ([5, 5, 1, 1, 6], 0),  # 2 pairs
+    ],
+)
+def test_full_house_scoring(dice, expected):
+    assert calculate_score(dice, 8) == expected
