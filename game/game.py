@@ -51,3 +51,13 @@ def next_turn(state):
     state["dice"] = [None] * NB_DICE
     state["kept"] = []
     state["rolls_left"] = MAX_ROLLS
+
+
+
+def get_bonus(state):
+    sum_numbers = 0
+    for category in range(6):
+        if state["scores"][category] is not None:
+            sum_numbers += state["scores"][category]
+
+    return 35 if sum_numbers >= 63 else 0

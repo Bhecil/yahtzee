@@ -3,6 +3,7 @@ from game.game import roll_turn
 from game.game import toggle_keep
 from game.game import score_category
 from game.game import next_turn
+from game.game import get_bonus
 
 
 def test_new_game():
@@ -93,3 +94,18 @@ def test_next_turn():
     assert state["kept"] == []
     assert state["rolls_left"] == 3
     assert state["scores"] != [None] * 13
+
+
+def test_get_bonus():
+    state = new_game()
+    roll_turn(state)
+
+    # no bonus if sum of NUMBERS categories < 63
+    assert get_bonus(state) == 0
+
+    # bonus of 35 if sum of NUMBERS categories >= 63
+    for category in range(6):
+        die_value = category + 1
+        state["dice"] = [die_value] * 5
+        score_category(state, category)
+    assert get_bonus(state) == 35
