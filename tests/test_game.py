@@ -4,6 +4,7 @@ from game.game import toggle_keep
 from game.game import score_category
 from game.game import next_turn
 from game.game import get_bonus
+from game.game import is_game_over
 
 from    game.game import get_total_score
 
@@ -129,3 +130,21 @@ def test_get_total_score():
         state["scores"][category] = die_value * 5
     assert get_total_score(state) == 155
 
+
+
+
+def test_is_game_over():
+    state = new_game()
+
+    # not scored
+    assert not is_game_over(state)
+
+    # partially scored with 0
+    state["scores"][5] = 24
+    state["scores"][11] = 0
+    assert not is_game_over(state)
+
+    # fully scored
+    for category in range(13):
+        state["scores"][category] = 0
+    assert is_game_over(state)

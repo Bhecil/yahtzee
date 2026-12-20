@@ -73,3 +73,8 @@ def get_total_score(state):
     total_score += get_bonus(state)
 
     return total_score
+
+
+
+def is_game_over(state):
+    return None not in state["scores"]
