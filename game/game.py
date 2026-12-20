@@ -23,3 +23,13 @@ def roll_turn(state):
 
     state["dice"] = roll_dice(state["dice"], state["kept"])
     state["rolls_left"] -= 1
+
+
+def toggle_keep(state, index):
+    if state["rolls_left"] == MAX_ROLLS or index not in range(NB_DICE):
+        return
+
+    if index in state["kept"]:
+        state["kept"].remove(index)
+    else:
+        state["kept"].append(index)

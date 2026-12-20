@@ -1,5 +1,6 @@
 from game.game import new_game
 from game.game import roll_turn
+from game.game import toggle_keep
 
 
 def test_new_game():
@@ -27,3 +28,25 @@ def test_roll_turn():
     roll_turn(state)
     assert state["rolls_left"] == 0
     assert state["dice"] == dice
+
+
+def test_toggle_keep():
+    state = new_game()
+
+    # blocked if no rolls yet this turn
+    toggle_keep(state, 0)
+    assert 0 not in state["kept"]
+
+    roll_turn(state)
+
+    # adding a dice to keep
+    toggle_keep(state, 1)
+    assert 1 in state["kept"]
+
+    # removing a kept dice
+    toggle_keep(state, 1)
+    assert 1 not in state["kept"]
+
+    # passing a wrong index
+    toggle_keep(state, 5)
+    assert 5 not in state["kept"]
