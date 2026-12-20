@@ -61,3 +61,15 @@ def get_bonus(state):
             sum_numbers += state["scores"][category]
 
     return 35 if sum_numbers >= 63 else 0
+
+
+def get_total_score(state):
+    total_score = 0
+
+    for score in state["scores"]:
+        if score is not None:
+            total_score += score
+
+    total_score += get_bonus(state)
+
+    return total_score

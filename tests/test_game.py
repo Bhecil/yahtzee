@@ -5,6 +5,8 @@ from game.game import score_category
 from game.game import next_turn
 from game.game import get_bonus
 
+from    game.game import get_total_score
+
 
 def test_new_game():
     state = new_game()
@@ -109,3 +111,21 @@ def test_get_bonus():
         state["dice"] = [die_value] * 5
         score_category(state, category)
     assert get_bonus(state) == 35
+
+
+def test_get_total_score():
+    state = new_game()
+
+    # default score
+    assert get_total_score(state) == 0
+
+    # total score without bonus
+    state["scores"][12] = 15
+    assert get_total_score(state) == 15
+
+    # total score with bonus
+    for category in range(6):
+        die_value = category + 1
+        state["scores"][category] = die_value * 5
+    assert get_total_score(state) == 155
+
