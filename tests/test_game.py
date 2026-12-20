@@ -1,6 +1,7 @@
 from game.game import new_game
 from game.game import roll_turn
 from game.game import toggle_keep
+from game.game import score_category
 
 
 def test_new_game():
@@ -50,3 +51,32 @@ def test_toggle_keep():
     # passing a wrong index
     toggle_keep(state, 5)
     assert 5 not in state["kept"]
+
+
+def test_score_category():
+    state = new_game()
+
+    # blocked if no rolls yet this turn
+    score_category(state, 0)
+    assert state["scores"] == [None] * 13
+
+    roll_turn(state)
+
+    # blocked if wrong index
+    score_category(state, 13)
+    assert state["scores"] == [None] * 13
+
+    # blocked if any of the dice is None
+    state["dice"] = [None] * 5
+    score_category(state, 0)
+    assert state["scores"][0] == None
+
+    # scoring a chance
+    state["dice"] = [4] * 5
+    score_category(state, 12)
+    assert state["scores"][12] == 20
+
+    # blocked if category has already been scored
+    state["dice"] = [2] * 5
+    score_category(state, 12)
+    assert state["scores"][12] == 20

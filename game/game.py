@@ -1,5 +1,5 @@
-from game import dice
 from game.dice import roll_dice
+from game.scoring import calculate_score
 
 
 # rules
@@ -33,3 +33,15 @@ def toggle_keep(state, index):
         state["kept"].remove(index)
     else:
         state["kept"].append(index)
+
+
+def score_category(state, category):
+    if (
+        category not in range(13)
+        or state["scores"][category] is not None
+        or state["rolls_left"] == MAX_ROLLS
+        or None in state["dice"]
+    ):
+        return
+
+    state["scores"][category] = calculate_score(state["dice"], category)
