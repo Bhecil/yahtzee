@@ -45,3 +45,9 @@ def score_category(state, category):
         return
 
     state["scores"][category] = calculate_score(state["dice"], category)
+
+
+def next_turn(state):
+    state["dice"] = [None] * NB_DICE
+    state["kept"] = []
+    state["rolls_left"] = MAX_ROLLS

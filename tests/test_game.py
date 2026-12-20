@@ -2,6 +2,7 @@ from game.game import new_game
 from game.game import roll_turn
 from game.game import toggle_keep
 from game.game import score_category
+from game.game import next_turn
 
 
 def test_new_game():
@@ -80,3 +81,15 @@ def test_score_category():
     state["dice"] = [2] * 5
     score_category(state, 12)
     assert state["scores"][12] == 20
+
+
+def test_next_turn():
+    state = new_game()
+    roll_turn(state)
+    toggle_keep(state, 2)
+    score_category(state, 0)
+    next_turn(state)
+    assert state["dice"] == [None] * 5
+    assert state["kept"] == []
+    assert state["rolls_left"] == 3
+    assert state["scores"] != [None] * 13
