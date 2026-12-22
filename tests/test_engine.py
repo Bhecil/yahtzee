@@ -1,12 +1,11 @@
-from game.game import new_game
-from game.game import roll_turn
-from game.game import toggle_keep
-from game.game import score_category
-from game.game import next_turn
-from game.game import get_bonus
-from game.game import is_game_over
-
-from    game.game import get_total_score
+from game.engine import new_game
+from game.engine import roll_turn
+from game.engine import toggle_keep
+from game.engine import score_category
+from game.engine import next_turn
+from game.engine import get_bonus
+from game.engine import is_game_over
+from game.engine import get_total_score
 
 
 def test_new_game():
@@ -129,8 +128,6 @@ def test_get_total_score():
         die_value = category + 1
         state["scores"][category] = die_value * 5
     assert get_total_score(state) == 155
-
-
 
 
 def test_is_game_over():
