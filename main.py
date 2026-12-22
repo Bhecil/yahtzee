@@ -77,10 +77,19 @@ def update():
     if pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT):
         if is_hovered(*ROLL_BTN_RECT):
             engine.roll_turn(state)
-        else:
-            for i, d in enumerate(DICE_RECTS):
-                if is_hovered(*d):
-                    engine.toggle_keep(state, i)
+            return
+
+        for i, d in enumerate(DICE_RECTS):
+            if is_hovered(*d):
+                engine.toggle_keep(state, i)
+                return
+
+        for i, s in enumerate(SCORE_RECTS):
+            if is_hovered(*s) and i != 6:
+                category = i if i in range(6) else i - 1
+                engine.score_category(state, category)
+                engine.next_turn(state)
+                return
 
 
 def draw():
@@ -163,32 +172,40 @@ def draw_scorecards():
     for i, s in enumerate(SCORE_RECTS):
         x, y, _, _ = s
 
-        # card
-        pyxel.rect(x + 2, y + 2, SCORE_WIDTH, SCORE_HEIGHT, SHADOW_COLOR)
-        pyxel.rect(x, y, SCORE_WIDTH, SCORE_HEIGHT, BTN_ON_COLOR)
+        if i == 6:
+            name_txt = "?"
+            value = engine.get_bonus(state)
+            box_color = 5 if value == 0 else 10
+            txt_color = 7 if value == 0 else 0
+        else:
+            txt_color = 0
+            category = i if i in range(6) else i - 1
+
+            name_txt = SCORE_NAMES[category]
+            value = state["scores"][category]
+
+            if value is None:
+                box_color = 11 if is_hovered(*s) else 7
+                pyxel.rect(x + 2, y + 2, SCORE_WIDTH, SCORE_HEIGHT, SHADOW_COLOR)
+            else:
+                box_color = 13
+
+        # box
+        pyxel.rect(x, y, SCORE_WIDTH, SCORE_HEIGHT, box_color)
         pyxel.rectb(x, y, SCORE_WIDTH, SCORE_HEIGHT, INK_COLOR)
 
         # name
-        if i in range(6):
-            text = SCORE_NAMES[i]
-        elif i == 6:
-            text = "?"
-        else:
-            text = SCORE_NAMES[i - 1]
-
-        pyxel.text(x + 5, y + 5, text, INK_COLOR)
+        pyxel.text(x + 5, y + 5, name_txt, txt_color)
 
         # value
-        value = None
-        if i in range(6):
-            value = state["scores"][i]
-        elif i == 6:
-            value = engine.get_bonus(state)
+        if value is not None:
+            value_txt = str(value)
+        elif None not in state["dice"]:
+            value_txt = f"({engine.calculate_score(state['dice'], category)})"
         else:
-            value = state["scores"][i - 1]
+            value_txt = "-"
 
-        text = str(value) if value is not None else "-"
-        pyxel.text(x + 100, y + 5, text, INK_COLOR)
+        pyxel.text(x + 92, y + 5, value_txt, INK_COLOR)
 
 
 def is_hovered(x, y, w, h):
