@@ -18,7 +18,7 @@ def new_game():
 
 
 def roll_turn(state):
-    if state["rolls_left"] <= 0:
+    if not can_roll(state):
         return
 
     state["dice"] = roll_dice(state["dice"], state["kept"])
@@ -53,7 +53,6 @@ def next_turn(state):
     state["rolls_left"] = MAX_ROLLS
 
 
-
 def get_bonus(state):
     sum_numbers = 0
     for category in range(6):
@@ -75,6 +74,9 @@ def get_total_score(state):
     return total_score
 
 
-
 def is_game_over(state):
     return None not in state["scores"]
+
+
+def can_roll(state):
+    return not is_game_over(state) and state["rolls_left"] > 0

@@ -6,6 +6,7 @@ from game.engine import next_turn
 from game.engine import get_bonus
 from game.engine import is_game_over
 from game.engine import get_total_score
+from game.engine import can_roll
 
 
 def test_new_game():
@@ -145,3 +146,24 @@ def test_is_game_over():
     for category in range(13):
         state["scores"][category] = 0
     assert is_game_over(state)
+
+
+def test_can_roll():
+    state = new_game()
+
+    # begining of the game
+    assert can_roll(state) == True
+
+    # middle of a turn
+    roll_turn(state)
+    assert can_roll(state) == True
+
+    # end of a turn
+    state["rolls_left"] = 0
+    assert can_roll(state) == False
+
+    # end of the game
+    state["rolls_left"] = 3
+    for category in range(13):
+        state["scores"][category] = 0
+    assert can_roll(state) == False
