@@ -96,6 +96,10 @@ def draw_roll_button():
     pyxel.text(112, 55, f"ROLL ({state['rolls_left']})", BTN_TXT_COLOR)
 
 
+def is_hovered(x, y, w, h):
+    return pyxel.mouse_x in range(x, x + w) and pyxel.mouse_y in range(y, y + h)
+
+
 def main():
     pyxel.init(256, 224, title="Yahtzee")
     pyxel.mouse(True)
