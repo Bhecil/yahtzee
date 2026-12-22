@@ -32,6 +32,7 @@ BG_COLOR = 1
 INK_COLOR = 0
 SHADOW_COLOR = 5
 DICE_COLOR = 7
+DICE_KEPT_COLOR = 10
 BTN_ON_COLOR = 11
 BTN_OFF_COLOR = 13
 
@@ -43,6 +44,10 @@ def update():
     if pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT):
         if is_hovered(*ROLL_BTN_RECT):
             engine.roll_turn(state)
+        else:
+            for i, d in enumerate(DICE_RECTS):
+                if is_hovered(*d):
+                    engine.toggle_keep(state, i)
 
 
 def draw():
@@ -55,8 +60,16 @@ def draw_dice():
     for i, d in enumerate(DICE_RECTS):
         x, y, _, _ = d
 
+        # kept die
+        if i in state["kept"]:
+            y -= 3
+
+            color = DICE_KEPT_COLOR
+        else:
+            color = SHADOW_COLOR
+
         # die shadow
-        pyxel.rect(x + 2, y + 2, DICE_SIZE, DICE_SIZE, SHADOW_COLOR)
+        pyxel.rect(x + 2, y + 2, DICE_SIZE, DICE_SIZE, color)
         for cx, cy in DICE_OUTER_CORNERS:
             pyxel.pset(x + 2 + cx, y + 2 + cy, BG_COLOR)
 
@@ -67,7 +80,7 @@ def draw_dice():
         pyxel.rectb(x, y, DICE_SIZE, DICE_SIZE, INK_COLOR)
         for cx, cy in DICE_OUTER_CORNERS:
             pyxel.pset(x + cx, y + cy, BG_COLOR)
-        pyxel.pset(x + DICE_SIZE - 1, y + DICE_SIZE - 1, SHADOW_COLOR)
+        pyxel.pset(x + DICE_SIZE - 1, y + DICE_SIZE - 1, color)
         for cx, cy in DICE_INNER_CORNERS:
             pyxel.pset(x + cx, y + cy, INK_COLOR)
 
@@ -81,6 +94,9 @@ def draw_pips(i):
         return
 
     x, y, _, _ = DICE_RECTS[i]
+
+    if i in state["kept"]:
+        y -= 3
 
     # top left and bottom right
     if value in [2, 3, 4, 5, 6]:
