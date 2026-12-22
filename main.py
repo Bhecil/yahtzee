@@ -20,12 +20,45 @@ DICE_SPACING = 50
 DICE_OFFSET = 15
 PIP_SIZE = 3
 
-# rects
+# scorecards settings
+SCORE_WIDTH = 112
+SCORE_HEIGHT = 15
+SCORE_GAP_X = SCORE_WIDTH + 8
+SCORE_GAP_Y = SCORE_HEIGHT + 4
+SCORE_NAMES = (
+    "ONES",
+    "TWOS",
+    "THREES",
+    "FOURS",
+    "FIVES",
+    "SIXES",
+    "THREE OF A KIND",
+    "FOUR OF A KIND",
+    "FULL HOUSE",
+    "SMALL STRAIGHT",
+    "LARGE STRAIGHT",
+    "YAHTZEE",
+    "CHANCE",
+)
+
+# buttons rects
 ROLL_BTN_RECT = (96, 50, 64, 15)
 DICE_RECTS = []
 for i in range(engine.NB_DICE):
     rect = (DICE_OFFSET + DICE_SPACING * i, DICE_OFFSET, DICE_SIZE, DICE_SIZE)
     DICE_RECTS.append(rect)
+
+SCORE_RECTS = []
+for x in range(2):
+    for y in range(7):
+        rect = (
+            12 + SCORE_GAP_X * x,
+            76 + SCORE_GAP_Y * y,
+            SCORE_WIDTH,
+            SCORE_HEIGHT,
+        )
+        SCORE_RECTS.append(rect)
+
 
 # colors
 BG_COLOR = 1
@@ -54,6 +87,7 @@ def draw():
     pyxel.cls(BG_COLOR)
     draw_dice()
     draw_roll_button()
+    draw_scorecards()
 
 
 def draw_dice():
@@ -123,6 +157,38 @@ def draw_roll_button():
     pyxel.rect(x, y, w, h, color)
     pyxel.rectb(x, y, w, h, INK_COLOR)
     pyxel.text(x + 16, y + 5, f"ROLL ({state['rolls_left']})", INK_COLOR)
+
+
+def draw_scorecards():
+    for i, s in enumerate(SCORE_RECTS):
+        x, y, _, _ = s
+
+        # card
+        pyxel.rect(x + 2, y + 2, SCORE_WIDTH, SCORE_HEIGHT, SHADOW_COLOR)
+        pyxel.rect(x, y, SCORE_WIDTH, SCORE_HEIGHT, BTN_ON_COLOR)
+        pyxel.rectb(x, y, SCORE_WIDTH, SCORE_HEIGHT, INK_COLOR)
+
+        # name
+        if i in range(6):
+            text = SCORE_NAMES[i]
+        elif i == 6:
+            text = "?"
+        else:
+            text = SCORE_NAMES[i - 1]
+
+        pyxel.text(x + 5, y + 5, text, INK_COLOR)
+
+        # value
+        value = None
+        if i in range(6):
+            value = state["scores"][i]
+        elif i == 6:
+            value = engine.get_bonus(state)
+        else:
+            value = state["scores"][i - 1]
+
+        text = str(value) if value is not None else "-"
+        pyxel.text(x + 100, y + 5, text, INK_COLOR)
 
 
 def is_hovered(x, y, w, h):
