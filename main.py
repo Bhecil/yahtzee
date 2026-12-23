@@ -62,12 +62,24 @@ for x in range(2):
 
 # colors
 BG_COLOR = 1
-INK_COLOR = 0
-SHADOW_COLOR = 5
+BORDER_COLOR = 0
+SHADOW_COLOR = 0
+
 DICE_COLOR = 7
 DICE_KEPT_COLOR = 10
-BTN_ON_COLOR = 11
-BTN_OFF_COLOR = 13
+DICE_PIP_COLOR = 0
+
+BONUS_BOX_COLOR = 5
+BONUS_TXT_COLOR = 6
+BONUS_SCORED_BOX_COLOR = 10
+BONUS_SCORED_TXT_COLOR = 1
+
+BTN_COLOR = 12
+BTN_HOVER_COLOR = 6
+BTN_OFF_COLOR = 5
+
+TXT_SCORED_COLOR = 6
+TXT_COLOR = 0
 
 # global variables
 state = engine.new_game()
@@ -79,6 +91,9 @@ def update():
             engine.roll_turn(state)
             return
 
+        if None in state["dice"]:
+            return
+
         for i, d in enumerate(DICE_RECTS):
             if is_hovered(*d):
                 engine.toggle_keep(state, i)
@@ -87,14 +102,16 @@ def update():
         for i, s in enumerate(SCORE_RECTS):
             if is_hovered(*s) and i != 6:
                 category = i if i in range(6) else i - 1
-                engine.score_category(state, category)
-                engine.next_turn(state)
+                if state["scores"][category] is None:
+                    engine.score_category(state, category)
+                    engine.next_turn(state)
                 return
 
 
 def draw():
     pyxel.cls(BG_COLOR)
-    draw_dice()
+    if None not in state["dice"]:
+        draw_dice()
     draw_roll_button()
     draw_scorecards()
 
@@ -120,12 +137,12 @@ def draw_dice():
         pyxel.rect(x, y, DICE_SIZE, DICE_SIZE, DICE_COLOR)
 
         # die border
-        pyxel.rectb(x, y, DICE_SIZE, DICE_SIZE, INK_COLOR)
+        pyxel.rectb(x, y, DICE_SIZE, DICE_SIZE, BORDER_COLOR)
         for cx, cy in DICE_OUTER_CORNERS:
             pyxel.pset(x + cx, y + cy, BG_COLOR)
         pyxel.pset(x + DICE_SIZE - 1, y + DICE_SIZE - 1, color)
         for cx, cy in DICE_INNER_CORNERS:
-            pyxel.pset(x + cx, y + cy, INK_COLOR)
+            pyxel.pset(x + cx, y + cy, BORDER_COLOR)
 
         # die value
         draw_pips(i)
@@ -143,29 +160,34 @@ def draw_pips(i):
 
     # top left and bottom right
     if value in [2, 3, 4, 5, 6]:
-        pyxel.rect(x + 5, y + 5, PIP_SIZE, PIP_SIZE, INK_COLOR)
-        pyxel.rect(x + 17, y + 17, PIP_SIZE, PIP_SIZE, INK_COLOR)
+        pyxel.rect(x + 5, y + 5, PIP_SIZE, PIP_SIZE, DICE_PIP_COLOR)
+        pyxel.rect(x + 17, y + 17, PIP_SIZE, PIP_SIZE, DICE_PIP_COLOR)
     # top right and bottom left
     if value in [4, 5, 6]:
-        pyxel.rect(x + 17, y + 5, PIP_SIZE, PIP_SIZE, INK_COLOR)
-        pyxel.rect(x + 5, y + 17, PIP_SIZE, PIP_SIZE, INK_COLOR)
+        pyxel.rect(x + 17, y + 5, PIP_SIZE, PIP_SIZE, DICE_PIP_COLOR)
+        pyxel.rect(x + 5, y + 17, PIP_SIZE, PIP_SIZE, DICE_PIP_COLOR)
     # midle left and right
     if value in [6]:
-        pyxel.rect(x + 5, y + 11, PIP_SIZE, PIP_SIZE, INK_COLOR)
-        pyxel.rect(x + 17, y + 11, PIP_SIZE, PIP_SIZE, INK_COLOR)
+        pyxel.rect(x + 5, y + 11, PIP_SIZE, PIP_SIZE, DICE_PIP_COLOR)
+        pyxel.rect(x + 17, y + 11, PIP_SIZE, PIP_SIZE, DICE_PIP_COLOR)
     # midle center
     if value in [1, 3, 5]:
-        pyxel.rect(x + 11, y + 11, PIP_SIZE, PIP_SIZE, INK_COLOR)
+        pyxel.rect(x + 11, y + 11, PIP_SIZE, PIP_SIZE, DICE_PIP_COLOR)
 
 
 def draw_roll_button():
     x, y, w, h = ROLL_BTN_RECT
 
     pyxel.rect(x + 2, y + 2, w, h, SHADOW_COLOR)
-    color = BTN_ON_COLOR if engine.can_roll(state) else BTN_OFF_COLOR
-    pyxel.rect(x, y, w, h, color)
-    pyxel.rectb(x, y, w, h, INK_COLOR)
-    pyxel.text(x + 16, y + 5, f"ROLL ({state['rolls_left']})", INK_COLOR)
+
+    if engine.can_roll(state):
+        box_color = BTN_HOVER_COLOR if is_hovered(*ROLL_BTN_RECT) else BTN_COLOR
+    else:
+        box_color = BTN_OFF_COLOR
+
+    pyxel.rect(x, y, w, h, box_color)
+    pyxel.rectb(x, y, w, h, BORDER_COLOR)
+    pyxel.text(x + 16, y + 5, f"ROLL ({state['rolls_left']})", BORDER_COLOR)
 
 
 def draw_scorecards():
@@ -173,26 +195,31 @@ def draw_scorecards():
         x, y, _, _ = s
 
         if i == 6:
-            name_txt = "?"
+            name_txt = "BONUS"
             value = engine.get_bonus(state)
-            box_color = 5 if value == 0 else 10
-            txt_color = 7 if value == 0 else 0
+
+            value = 0
+
+            box_color = BONUS_BOX_COLOR if value == 0 else BONUS_SCORED_BOX_COLOR
+            txt_color = BONUS_TXT_COLOR if value == 0 else BONUS_SCORED_TXT_COLOR
         else:
-            txt_color = 0
             category = i if i in range(6) else i - 1
 
             name_txt = SCORE_NAMES[category]
             value = state["scores"][category]
 
+            box_color = BTN_OFF_COLOR
+            txt_color = 6 if value is not None else BORDER_COLOR
+
             if value is None:
-                box_color = 11 if is_hovered(*s) else 7
                 pyxel.rect(x + 2, y + 2, SCORE_WIDTH, SCORE_HEIGHT, SHADOW_COLOR)
-            else:
-                box_color = 13
+
+                if None not in state["dice"]:
+                    box_color = BTN_HOVER_COLOR if is_hovered(*s) else BTN_COLOR
 
         # box
         pyxel.rect(x, y, SCORE_WIDTH, SCORE_HEIGHT, box_color)
-        pyxel.rectb(x, y, SCORE_WIDTH, SCORE_HEIGHT, INK_COLOR)
+        pyxel.rectb(x, y, SCORE_WIDTH, SCORE_HEIGHT, BORDER_COLOR)
 
         # name
         pyxel.text(x + 5, y + 5, name_txt, txt_color)
@@ -205,7 +232,7 @@ def draw_scorecards():
         else:
             value_txt = "-"
 
-        pyxel.text(x + 92, y + 5, value_txt, INK_COLOR)
+        pyxel.text(x + 105 - len(value_txt) * 3, y + 5, value_txt, txt_color)
 
 
 def is_hovered(x, y, w, h):
