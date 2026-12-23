@@ -54,12 +54,16 @@ def next_turn(state):
 
 
 def get_bonus(state):
+    return 35 if get_numbers_score(state) >= 63 else 0
+
+
+def get_numbers_score(state):
     sum_numbers = 0
     for category in range(6):
         if state["scores"][category] is not None:
             sum_numbers += state["scores"][category]
 
-    return 35 if sum_numbers >= 63 else 0
+    return sum_numbers
 
 
 def get_total_score(state):

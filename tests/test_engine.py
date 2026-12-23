@@ -3,8 +3,9 @@ from game.engine import roll_turn
 from game.engine import toggle_keep
 from game.engine import score_category
 from game.engine import next_turn
-from game.engine import get_bonus
 from game.engine import is_game_over
+from game.engine import get_numbers_score
+from game.engine import get_bonus
 from game.engine import get_total_score
 from game.engine import can_roll
 
@@ -97,6 +98,21 @@ def test_next_turn():
     assert state["kept"] == []
     assert state["rolls_left"] == 3
     assert state["scores"] != [None] * 13
+
+
+def test_get_numbers_score():
+    state = new_game()
+    roll_turn(state)
+
+    # begining of the game
+    assert get_numbers_score(state) == 0
+
+    # mid game highest score
+    for category in range(6):
+        die_value = category + 1
+        state["dice"] = [die_value] * 5
+        score_category(state, category)
+    assert get_numbers_score(state) == 105
 
 
 def test_get_bonus():
