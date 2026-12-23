@@ -90,9 +90,11 @@ def update():
     global state
 
     if pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT):
-        # left click on play again button
-        if engine.is_game_over(state) and is_hovered(*PLAY_AGAIN_RECT):
-            state = engine.new_game()
+        if engine.is_game_over(state):
+            # left click on play again button
+            if is_hovered(*PLAY_AGAIN_RECT):
+                state = engine.new_game()
+
             return
 
         # left click on the roll button
