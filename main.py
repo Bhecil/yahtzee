@@ -72,7 +72,7 @@ DICE_PIP_COLOR = 0
 BONUS_BOX_COLOR = 5
 BONUS_TXT_COLOR = 6
 BONUS_SCORED_BOX_COLOR = 10
-BONUS_SCORED_TXT_COLOR = 1
+BONUS_SCORED_TXT_COLOR = 0
 
 BTN_COLOR = 12
 BTN_HOVER_COLOR = 6
@@ -195,10 +195,8 @@ def draw_scorecards():
         x, y, _, _ = s
 
         if i == 6:
-            name_txt = "BONUS"
+            name_txt = f"BONUS ({engine.get_numbers_score(state)} / 63)"
             value = engine.get_bonus(state)
-
-            value = 0
 
             box_color = BONUS_BOX_COLOR if value == 0 else BONUS_SCORED_BOX_COLOR
             txt_color = BONUS_TXT_COLOR if value == 0 else BONUS_SCORED_TXT_COLOR
@@ -209,7 +207,7 @@ def draw_scorecards():
             value = state["scores"][category]
 
             box_color = BTN_OFF_COLOR
-            txt_color = 6 if value is not None else BORDER_COLOR
+            txt_color = TXT_SCORED_COLOR if value is not None else BORDER_COLOR
 
             if value is None:
                 pyxel.rect(x + 2, y + 2, SCORE_WIDTH, SCORE_HEIGHT, SHADOW_COLOR)
