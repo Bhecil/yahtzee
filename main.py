@@ -59,6 +59,7 @@ for x in range(2):
         )
         SCORE_RECTS.append(rect)
 
+PLAY_AGAIN_RECT = (92, 130, 72, 15)
 
 # colors
 BG_COLOR = 1
@@ -86,7 +87,15 @@ state = engine.new_game()
 
 
 def update():
+    global state
+
     if pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT):
+        # left click on play again button
+        if engine.is_game_over(state) and is_hovered(*PLAY_AGAIN_RECT):
+            state = engine.new_game()
+            return
+
+        # left click on the roll button
         if is_hovered(*ROLL_BTN_RECT):
             engine.roll_turn(state)
             return
@@ -94,11 +103,13 @@ def update():
         if None in state["dice"]:
             return
 
+        # left click on a die
         for i, d in enumerate(DICE_RECTS):
             if is_hovered(*d):
                 engine.toggle_keep(state, i)
                 return
 
+        # left click on a score button
         for i, s in enumerate(SCORE_RECTS):
             if is_hovered(*s) and i != 6:
                 category = i if i in range(6) else i - 1
@@ -110,10 +121,17 @@ def update():
 
 def draw():
     pyxel.cls(BG_COLOR)
+
     if None not in state["dice"]:
         draw_dice()
-    draw_roll_button()
+
     draw_scorecards()
+
+    if engine.is_game_over(state):
+        draw_game_over()
+        return
+
+    draw_roll_button()
 
 
 def draw_dice():
@@ -231,6 +249,26 @@ def draw_scorecards():
             value_txt = "-"
 
         pyxel.text(x + 105 - len(value_txt) * 3, y + 5, value_txt, txt_color)
+
+
+def draw_game_over():
+    pyxel.rect(50, 69, 160, 90, SHADOW_COLOR)
+    pyxel.rect(48, 67, 160, 90, BTN_OFF_COLOR)
+    pyxel.rectb(48, 67, 160, 90, BORDER_COLOR)
+    pyxel.rectb(49, 68, 158, 88, DICE_KEPT_COLOR)
+
+    score_text = "SCORE: " + str(engine.get_total_score(state))
+
+    pyxel.text(110, 79, "GAME OVER", 10)
+    pyxel.text(128 - len(score_text) * 2, 99, score_text, 7)
+
+    x, y, w, h = PLAY_AGAIN_RECT
+
+    pyxel.rect(x + 2, y + 2, w, h, 0)
+    box_color = BTN_HOVER_COLOR if is_hovered(*PLAY_AGAIN_RECT) else BTN_COLOR
+    pyxel.rect(x, y, w, h, box_color)
+    pyxel.rectb(x, y, w, h, 0)
+    pyxel.text(108, 135, "PLAY AGAIN", 0)
 
 
 def is_hovered(x, y, w, h):
